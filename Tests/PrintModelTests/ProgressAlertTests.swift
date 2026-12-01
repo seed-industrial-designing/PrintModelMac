@@ -26,6 +26,13 @@ final class ProgressAlertTests: XCTestCase
 		XCTAssertNotEqual(ProgressAlert.Button.ok.title, "ProgressAlert_Button_OK")
 	}
 	
+	func testButtonsAreComparedByIdentifier()
+	{
+		XCTAssertEqual(ProgressAlert.Button(identifier: "cancel", title: "Other Title"), .cancel)
+		XCTAssertNotEqual(ProgressAlert.Button(identifier: "print", title: ProgressAlert.Button.cancel.title, role: .cancel), .cancel)
+		XCTAssertEqual(ProgressAlert.Button.cancel.id, "cancel")
+	}
+	
 	#if canImport(ObjectiveC)
 	
 	func testKeyPathUsesPrefixedObjCName()
@@ -66,6 +73,21 @@ final class ProgressAlertTests: XCTestCase
 		let records = recorder.records
 		XCTAssertEqual(records.map(\.message), [nil, "A", nil, "B", nil])
 		XCTAssertTrue(records.dropFirst().allSatisfy(\.isOnMainThread)) //The initial value is sent on the subscribing thread.
+	}
+	
+	func testRespondWithButtonOfAlert() async throws
+	{
+		let progress = Progress(totalUnitCount: 1)
+		progress.supportsAlertPresentation = true
+		
+		let print = ProgressAlert.Button(identifier: "print", title: "Print", role: .default)
+		let task = Task { try await progress.presentAlert(.init(message: "A", buttons: [print, .cancel])) }
+		let presentation = try await waitForPresentation(of: progress, message: "A")
+		presentation.respond(with: .init(identifier: "unknown", title: "Unknown")) //Not in the alert. Ignored.
+		presentation.respond(with: .init(identifier: "print", title: "Host Title"))
+		let result = try await task.value
+		XCTAssertEqual(result.title, "Print") //The button of the alert is returned.
+		XCTAssertEqual(result.role, .default)
 	}
 	
 	#endif

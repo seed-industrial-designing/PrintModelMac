@@ -37,7 +37,8 @@ public struct ProgressAlert: Sendable
 	{
 		case informational, warning, critical
 	}
-	public struct Button: Equatable, Sendable
+	///Buttons are identified by `identifier`. `title` and `role` are only for presentation.
+	public struct Button: Equatable, Identifiable, Sendable
 	{
 		public enum Role: Sendable
 		{
@@ -54,6 +55,9 @@ public struct ProgressAlert: Sendable
 			self.title = title
 			self.role = role
 		}
+		
+		public var id: String { identifier }
+		public static func == (lhs: Self, rhs: Self) -> Bool { (lhs.identifier == rhs.identifier) }
 		
 		public static var cancel: Self { .init(identifier: "cancel", title: LocalizedStringTable.printModel.getLocalizedStringOrKey(forKey: "ProgressAlert_Button_Cancel"), role: .cancel) }
 		public static var ok: Self { .init(identifier: "ok", title: LocalizedStringTable.printModel.getLocalizedStringOrKey(forKey: "ProgressAlert_Button_OK"), role: .default) }
@@ -96,9 +100,12 @@ public final class ProgressAlertPresentation: NSObject, @unchecked Sendable //Mu
 		self.progress = progress
 	}
 	
+	///Responds with the button of the alert which has the same identifier. Buttons not in the alert are ignored.
 	///Only the first response is used. Can be called from any thread.
 	public func respond(with button: ProgressAlert.Button)
 	{
+		guard let button = alert.buttons.first(where: { ($0 == button) }) else { return }
+		
 		lock.lock()
 		guard !hasResponded else {
 			lock.unlock()
