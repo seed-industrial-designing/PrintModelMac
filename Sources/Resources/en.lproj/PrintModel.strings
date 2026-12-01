@@ -114,3 +114,6 @@
 "Error_connection_HeadIsTooHighTemperature_recoverySuggestion" = "Preferred temperature is around %li ℃.";
 "Error_connection_ScriptingPrintIsNotAllowedByUser" = "Printing with AppleScript is not allowed.";
 "Error_connection_ScriptingPrintIsNotAllowedByUser_recoverySuggestion" = "User has denied print command.";
+
+"ProgressAlert_Button_Cancel" = "Cancel";
+"ProgressAlert_Button_OK" = "OK";
