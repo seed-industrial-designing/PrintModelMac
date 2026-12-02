@@ -18,6 +18,14 @@ final class ProgressAlertTests: XCTestCase
 		}
 	}
 	
+	func testUnsupportedResultIsReturnedWithoutHostSupport() async
+	{
+		let progress = Progress(totalUnitCount: 1)
+		let unsupported = ProgressAlert.Button(identifier: "unsupported", title: "") //Not in the alert.
+		let result = await progress.presentAlert(.init(message: "A", buttons: [.ok, .cancel]), unsupportedResult: unsupported)
+		XCTAssertEqual(result, unsupported)
+	}
+	
 	func testButtonTitlesAreLocalized()
 	{
 		XCTAssertNotEqual(ProgressAlert.Button.cancel.title, "ProgressAlert_Button_Cancel")
@@ -71,6 +79,19 @@ final class ProgressAlertTests: XCTestCase
 		let records = recorder.records
 		XCTAssertEqual(records.map(\.message), [nil, "A", nil, "B", nil])
 		XCTAssertTrue(records.dropFirst().allSatisfy(\.isOnMainThread)) //The initial value is sent on the subscribing thread.
+	}
+	
+	func testUnsupportedResultIsNotUsedWithHostSupport() async throws
+	{
+		let progress = Progress(totalUnitCount: 1)
+		progress.supportsAlertPresentation = true
+		
+		let unsupported = ProgressAlert.Button(identifier: "unsupported", title: "")
+		let task = Task { await progress.presentAlert(.init(message: "A", buttons: [.ok, .cancel]), unsupportedResult: unsupported) }
+		let presentation = try await waitForPresentation(of: progress, message: "A")
+		presentation.respond(with: .ok)
+		let result = await task.value
+		XCTAssertEqual(result, .ok)
 	}
 	
 	func testRespondWithButtonOfAlert() async throws

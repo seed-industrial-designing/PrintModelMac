@@ -171,6 +171,19 @@ extension Progress
 		throw .notSupported
 		#endif
 	}
+	///Same to `presentAlert(_:)`, but returns `unsupportedResult` instead of throwing when the host app can't present alerts.
+	///`unsupportedResult` doesn't need to be one of the buttons of the alert, so a button like `.init(identifier: "unsupported", title: "")` can tell it.
+	public func presentAlert(_ alert: ProgressAlert, unsupportedResult: ProgressAlert.Button) async -> ProgressAlert.Button
+	{
+		do throws(ProgressAlertError) {
+			return try await presentAlert(alert)
+		} catch {
+			switch error {
+			case .notSupported:
+				return unsupportedResult
+			}
+		}
+	}
 }
 
 #if canImport(ObjectiveC)
