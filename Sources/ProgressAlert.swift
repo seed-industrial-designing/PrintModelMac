@@ -66,6 +66,7 @@ public struct ProgressAlert: Sendable
 	public var message: String
 	public var informativeText = ""
 	public var style = Style.informational
+	/// Buttons in order of priority; the first one is the primary button. On macOS, `NSAlert` places the first one rightmost (e.g. `[.ok, .cancel]` shows Cancel on the left of OK).
 	public var buttons: [Button]
 	
 	public init(message: String, informativeText: String = "", style: Style = .informational, buttons: [Button])
