@@ -30,14 +30,14 @@ import SwiftUI
 
 // MARK: - Alert
 
-///Platform independent alert content which a device connection asks the host app to present.
+/// Platform independent alert content which a device connection asks the host app to present.
 public struct ProgressAlert: Sendable
 {
 	public enum Style: Sendable
 	{
 		case informational, warning, critical
 	}
-	///Buttons are identified by `identifier`. `title` and `role` are only for presentation.
+	/// Buttons are identified by `identifier`. `title` and `role` are only for presentation.
 	public struct Button: Equatable, Identifiable, Sendable
 	{
 		public enum Role: Sendable
@@ -85,7 +85,7 @@ public enum ProgressAlertError: Error
 
 // MARK: - Presentation
 
-///An alert waiting for the response. The host app presents it and calls `respond(with:)`.
+/// An alert waiting for the response. The host app presents it and calls `respond(with:)`.
 public final class ProgressAlertPresentation: NSObject, @unchecked Sendable //Mutable states are protected by the lock.
 {
 	public let alert: ProgressAlert
@@ -101,8 +101,8 @@ public final class ProgressAlertPresentation: NSObject, @unchecked Sendable //Mu
 		self.progress = progress
 	}
 	
-	///Responds with the button of the alert which has the same identifier. Buttons not in the alert are ignored.
-	///Only the first response is used. Can be called from any thread.
+	/// Responds with the button of the alert which has the same identifier. Buttons not in the alert are ignored.
+	/// Only the first response is used. Can be called from any thread.
 	public func respond(with button: ProgressAlert.Button)
 	{
 		guard let button = alert.buttons.first(where: { ($0 == button) }) else { return }
@@ -147,16 +147,16 @@ extension ProgressUserInfoKey
 
 extension Progress
 {
-	///Whether the host app presents alerts. The host app sets it before passing the progress to device connections.
+	/// Whether the host app presents alerts. The host app sets it before passing the progress to device connections.
 	public var supportsAlertPresentation: Bool
 	{
 		get { (userInfo[.supportsAlertPresentation] as? Bool) ?? false }
 		set { setUserInfoObject(newValue, forKey: .supportsAlertPresentation) }
 	}
 	
-	///Asks the host app to present the alert, and returns the button which the user has chosen.
-	///Alerts are presented one by one in the order of calls.
-	///The host app must not cancel the progress while the alert is presented.
+	/// Asks the host app to present the alert, and returns the button which the user has chosen.
+	/// Alerts are presented one by one in the order of calls.
+	/// The host app must not cancel the progress while the alert is presented.
 	public func presentAlert(_ alert: ProgressAlert) async throws(ProgressAlertError) -> ProgressAlert.Button
 	{
 		#if canImport(ObjectiveC)
@@ -172,8 +172,8 @@ extension Progress
 		throw .notSupported
 		#endif
 	}
-	///Same to `presentAlert(_:)`, but returns `unsupportedResult` instead of throwing when the host app can't present alerts.
-	///`unsupportedResult` doesn't need to be one of the buttons of the alert, so a button like `.init(identifier: "unsupported", title: "")` can tell it.
+	/// Same to `presentAlert(_:)`, but returns `unsupportedResult` instead of throwing when the host app can't present alerts.
+	/// `unsupportedResult` doesn't need to be one of the buttons of the alert, so a button like `.init(identifier: "unsupported", title: "")` can tell it.
 	public func presentAlert(_ alert: ProgressAlert, unsupportedResult: ProgressAlert.Button) async -> ProgressAlert.Button
 	{
 		do throws(ProgressAlertError) {
@@ -190,7 +190,7 @@ extension Progress
 #if canImport(ObjectiveC)
 extension Progress
 {
-	///The alert which the host app should present now, or nil. Changes only on the main thread. Observable with KVO and Combine.
+	/// The alert which the host app should present now, or nil. Changes only on the main thread. Observable with KVO and Combine.
 	@objc(printModel_alertPresentation) public dynamic var alertPresentation: ProgressAlertPresentation? { userInfo[.alertPresentation] as? ProgressAlertPresentation }
 	@objc(keyPathsForValuesAffectingPrintModel_alertPresentation) class var keyPathsForValuesAffectingAlertPresentation: Set<String> { [("userInfo." + ProgressUserInfoKey.alertPresentation.rawValue)] }
 	
@@ -248,7 +248,7 @@ extension Progress
 #if canImport(AppKit)
 extension ProgressAlert
 {
-	///Buttons are added in the order. Return key is assigned to the default button, and Escape key to the cancel button.
+	/// Buttons are added in the order. Return key is assigned to the default button, and Escape key to the cancel button.
 	public func makeNSAlert() -> NSAlert
 	{
 		let nsAlert = NSAlert()
@@ -272,7 +272,7 @@ extension ProgressAlert
 }
 extension ProgressAlertPresentation
 {
-	///Responds with the button of the modal response returned by `NSAlert` made by `ProgressAlert.makeNSAlert()`. Other responses are ignored.
+	/// Responds with the button of the modal response returned by `NSAlert` made by `ProgressAlert.makeNSAlert()`. Other responses are ignored.
 	public func respond(withModalResponse response: NSApplication.ModalResponse)
 	{
 		let index = (response.rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue)
