@@ -156,10 +156,10 @@ extension Progress
 	///Asks the host app to present the alert, and returns the button which the user has chosen.
 	///Alerts are presented one by one in the order of calls.
 	///The host app must not cancel the progress while the alert is presented.
-	public func presentAlert(_ alert: ProgressAlert) async throws -> ProgressAlert.Button
+	public func presentAlert(_ alert: ProgressAlert) async throws(ProgressAlertError) -> ProgressAlert.Button
 	{
 		#if canImport(ObjectiveC)
-		guard supportsAlertPresentation else { throw ProgressAlertError.notSupported }
+		guard supportsAlertPresentation else { throw .notSupported }
 		
 		let presentation = ProgressAlertPresentation(alert: alert, progress: self)
 		return await presentation.waitForResponse { [self] in
@@ -168,7 +168,7 @@ extension Progress
 			}
 		}
 		#else
-		throw ProgressAlertError.notSupported
+		throw .notSupported
 		#endif
 	}
 }

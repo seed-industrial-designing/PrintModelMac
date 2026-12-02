@@ -10,13 +10,11 @@ final class ProgressAlertTests: XCTestCase
 	func testNotSupportedWithoutHostSupport() async
 	{
 		let progress = Progress(totalUnitCount: 1)
-		do {
+		do throws(ProgressAlertError) {
 			_ = try await progress.presentAlert(.init(message: "A", buttons: [.ok]))
 			XCTFail("presentAlert() must throw.")
-		} catch ProgressAlertError.notSupported {
-			//OK
 		} catch {
-			XCTFail("Unexpected error: \(error)")
+			XCTAssertEqual(error, .notSupported) //`error` is `ProgressAlertError`.
 		}
 	}
 	
