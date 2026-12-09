@@ -55,8 +55,22 @@ public enum ImageSource
 		public var imageSizeForDisplay_px: Size_px { imageOrientation.isWidthHeightFlipped ? imageSize_px.rotated : imageSize_px }
 	}
 	#if canImport(CoreGraphics)
+	/// A fragment of a long canvas, placed at `offset_mm` from the start of the canvas.
+	public struct LongCanvasFragment
+	{
+		public init(offset_mm: CGFloat, image: CGImage)
+		{
+			self.offset_mm = offset_mm
+			self.image = image
+		}
+		
+		public var offset_mm: CGFloat
+		public var image: CGImage
+	}
+	
 	case originalImage(OriginalImage, options: OriginalImageDrawingOptions)
 	case canvasSizedImage(handler: () -> CGImage)
+	case longCanvas(totalHeight_mm: CGFloat, handler: () -> [LongCanvasFragment])
 	#endif
 	case rawImageData(handler: () -> (data: Data, size_mm: CGSize?))
 }
